@@ -1,45 +1,50 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, {useState} from 'react';
+import LoginScreen from './src/Loginscreen';
+import HomeScreen from './src/Homescreen';
+import ScheduleScreen from './src/Schedulescreen';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+export type ScreenName = 'home' | 'schedule';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+type AuthUser = {
+  id: number;
+  name: string;
+  gatewayid: string;
+  gatewayStatus: number;
+};
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
+export default function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [gatewayId, setGatewayId] = useState('');
+  const [screen, setScreen] = useState<ScreenName>('home');
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+  const handleLoginSuccess = (user: AuthUser) => {
+    setGatewayId(user.gatewayid);
+    setIsLoggedIn(true);
+  };
 
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
+  if (!isLoggedIn) {
+    return (
+      <LoginScreen
+        onLoginSuccess={handleLoginSuccess}
       />
-    </View>
-  );
+    );
+  }
+
+  switch (screen) {
+    case 'schedule':
+      return (
+        <ScheduleScreen
+          gatewayId={gatewayId}
+          onNavigate={setScreen}
+        />
+      );
+
+    default:
+      return (
+        <HomeScreen
+          gatewayId={gatewayId}
+          onNavigate={setScreen}
+        />
+      );
+  }
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
